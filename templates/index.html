@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusBot</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+  .box { width: 100%; max-width: 480px; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.15); overflow: hidden; }
+  .head { background: #2563eb; color: #fff; padding: 14px; font-weight: bold; }
+  #log { height: 400px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { padding: 8px 12px; border-radius: 14px; max-width: 80%; line-height: 1.4; }
+  .bot { background: #e5e7eb; align-self: flex-start; }
+  .user { background: #2563eb; color: #fff; align-self: flex-end; }
+  .row { display: flex; border-top: 1px solid #ddd; }
+  input { flex: 1; border: 0; padding: 14px; outline: none; font-size: 15px; }
+  button { border: 0; background: #2563eb; color: #fff; padding: 0 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="head">🎓 CampusBot</div>
+  <div id="log"><div class="msg bot">Hi! Ask me about courses, admission, fees, timings, hostel or contact.</div></div>
+  <div class="row">
+    <input id="text" placeholder="Type a message..." autocomplete="off">
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+const log = document.getElementById("log");
+const input = document.getElementById("text");
+input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+function add(text, who) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function send() {
+  const message = input.value.trim();
+  if (!message) return;
+  add(message, "user");
+  input.value = "";
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+    const data = await res.json();
+    add(data.reply || data.error, "bot");
+  } catch (err) {
+    add("Server not reachable. Please try again.", "bot");
+  }
+}
+</script>
+</body>
+</html>
